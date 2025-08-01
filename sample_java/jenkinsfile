@@ -1,0 +1,52 @@
+pipeline {
+  agent {
+    docker {
+      image 'maven:3.9-eclipse-temurin-17'
+      args '-v maven_repo:/root/.m2'
+    }
+  }
+
+  options {
+    timestamps()
+    ansiColor('xterm')
+  }
+
+  triggers { pollSCM('* * * * *') } // demo: poll every minute; replace with webhooks in real life
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Build & Test') {
+      steps {
+        sh 'mvn -B -U clean test'
+      }
+      post {
+        always {
+          junit 'target/surefire-reports/*.xml'
+        }
+      }
+    }
+
+    stage('Package') {
+      steps {
+        sh 'mvn -B package'
+      }
+      post {
+        success {
+          archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+        }
+      }
+    }
+  }
+
+  post {
+    always {
+      echo "Build finished at ${new Date()}"
+    }
+  }
+}
+

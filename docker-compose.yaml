@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  jenkins:
+    build:
+      context: .
+    container_name: jenkins
+    restart: unless-stopped
+    user: "0"
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    environment:
+      - TZ=${TZ}
+      - CASC_JENKINS_CONFIG=${CASC_JENKINS_CONFIG}
+      - JENKINS_ADMIN_ID=${JENKINS_ADMIN_ID}
+      - JENKINS_ADMIN_PASSWORD=${JENKINS_ADMIN_PASSWORD}
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./jenkins/casc/jenkins.yaml:/usr/share/jenkins/ref/jenkins.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /home/ubuntu/jac_project/sample_java:/var/jenkins_home/sample_java 
+    networks:
+      - jenkins
+
+networks:
+  jenkins:
+    driver: bridge
+
+volumes:
+  jenkins_home:
+  maven_repo:
+
